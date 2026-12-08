@@ -2,6 +2,8 @@ package com.mgonzalz.feedback1.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -64,14 +66,7 @@ public class ProductDetailActivity extends AppCompatActivity {
         initializeViews();
 
         btnDeleteProduct.setOnClickListener(v -> deleteProduct()); // Asociar evento al botón de eliminar
-        btnEditProduct.setOnClickListener(v -> {
-            Intent intent = new Intent( // Abrir actividad de edición de producto
-                    this,
-                    ProductFormActivity.class
-            );
-            intent.putExtra("productId", productId); // Se le pasa el ID porque es un producto que ya existe
-            startActivity(intent);
-        });
+        btnEditProduct.setOnClickListener(v -> editProduct());
     }
 
     // Configuración de las vistas
@@ -140,5 +135,38 @@ public class ProductDetailActivity extends AppCompatActivity {
                 .setNegativeButton("Cancelar", null)
 
                 .show();
+    }
+
+    private void editProduct() {
+        Intent intent = new Intent(
+                this,
+                ProductFormActivity.class
+        );
+        intent.putExtra("productId", productId);
+        startActivity(intent);
+    }
+
+    // Gestión del menu
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_product_detail, menu);
+        return true;
+    }
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        int id = item.getItemId();
+        if (id == R.id.action_edit_product) {
+            editProduct();
+            return true;
+        }
+        if (id == R.id.action_delete_product) {
+            deleteProduct();
+            return true;
+        }
+        if (id == R.id.action_back) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 }
