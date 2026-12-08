@@ -35,6 +35,10 @@ public class ProductFormActivity extends AppCompatActivity {
 
     private String selectedImage;
 
+    // Para editar un producto (se hace desde Detalle)
+    private int productId;
+    private Product editingProduct;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -57,6 +61,13 @@ public class ProductFormActivity extends AppCompatActivity {
 
         initializeViews(); // Configuración de las vistas
         initializeSpinner(); // Configuración del desplegable
+
+        productId = getIntent().getIntExtra("productId", 0); // Si recibimos un identficados de la actividad anterior, significa que estamos editando un producto
+        if (productId != 0) {
+            loadEditingProduct();
+        } else {
+            updateImage(spCategory.getSelectedItem().toString());
+        }
 
         btnSaveProduct.setOnClickListener(v -> saveProduct()); // Configuración del botón de guardar
     }
@@ -164,13 +175,47 @@ public class ProductFormActivity extends AppCompatActivity {
         }
 
         // Creación del producto
-        Product product = new Product(0, name, category, selectedImage, false, price, quantity);
-
-        // Guardar en SQLite
-        db.addProduct(product);
+        if (editingProduct == null) {
+            // Crear producto, ya que no existe
+            Product product = new Product(0, name, category, selectedImage, false, price, quantity);
+            db.addProduct(product);
+        } else {
+            // Como existe, es edición
+            editingProduct.setName(name);
+            editingProduct.setCategory(category);
+            editingProduct.setImage(selectedImage);
+            editingProduct.setPrice(price);
+            editingProduct.setQuantity(quantity);
+            db.updateProduct(editingProduct);
+        }
 
         Toast.makeText(this, "Producto guardado",
                 Toast.LENGTH_SHORT).show();
         finish();
+    }
+
+    private void loadEditingProduct() {
+
+        editingProduct = db.getProduct(productId);
+
+        etName.setText(editingProduct.getName());
+        etQuantity.setText(
+                String.valueOf(editingProduct.getQuantity())
+        );
+        etPrice.setText(
+                String.valueOf(editingProduct.getPrice())
+        );
+
+        for (int i = 0; i < spCategory.getCount(); i++) {
+            if (spCategory.getItemAtPosition(i).toString()
+                    .equals(editingProduct.getCategory())) {
+
+                spCategory.setSelection(i);
+                break;
+            }
+        }
+
+        updateImage(spCategory.getSelectedItem().toString());
+        btnSaveProduct.setText("Guardar cambios");
     }
 }
