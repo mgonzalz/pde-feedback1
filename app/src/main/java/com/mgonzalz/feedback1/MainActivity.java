@@ -101,17 +101,12 @@ public class MainActivity extends AppCompatActivity {
                 // Mostrar textos
                 name.setText(product.getName());
 
-                info.setText(product.getCategory() + " · Cantidad: "
-                        + product.getQuantity());
+                info.setText(product.getCategory() + " · Cantidad: " + product.getQuantity());
 
                 price.setText(String.format("%.2f €", product.getTotalPrice()));
 
                 // Mostrar imagen
-                int imageId = getResources().getIdentifier(
-                        product.getImage(),
-                        "drawable",
-                        getPackageName()
-                );
+                int imageId = getResources().getIdentifier(product.getImage(), "drawable", getPackageName());
 
                 image.setImageResource(imageId);
 
