@@ -19,6 +19,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.mgonzalz.feedback1.activities.ProductDetailActivity;
 import com.mgonzalz.feedback1.activities.ProductFormActivity;
 import com.mgonzalz.feedback1.db.ProductsSqliteManager;
 import com.mgonzalz.feedback1.models.Product;
@@ -71,6 +72,20 @@ public class MainActivity extends AppCompatActivity {
 
         db = ProductsSqliteManager.getDbManager(this);
         initializeAdapter(); // Método para inicializar el adaptador
+
+        // Oyente cuando se pulsa un elemento de la lista
+        lvProducts.setOnItemClickListener((parent, view, position, id) -> {
+            Product product = adapter.getItem(position);
+
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    ProductDetailActivity.class
+            );
+
+            intent.putExtra("productId", product.getId()); // Pasamos el id del producto a la actividad de detalle
+            startActivity(intent);
+        });
+
         updateSummary(); // Método para actualizar el resumen de la compra.
 
         // Añadir evento al botón de manera dinámica
