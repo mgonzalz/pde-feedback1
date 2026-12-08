@@ -10,7 +10,14 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.mgonzalz.feedback1.models.Product;
+
+import java.util.ArrayList;
+
 public class MainActivity extends AppCompatActivity {
+
+    // Definimos un ArrayList de productos
+    private ArrayList<Product> products = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,7 +45,10 @@ public class MainActivity extends AppCompatActivity {
         btnAddProduct.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Toast.makeText(MainActivity.this, "Añadir nuevo producto", Toast.LENGTH_SHORT).show();
+                // Creación de un producto de prueba
+                Product product = new Product(1, "Manzanas", "Fruta", "ic_apple", false, 0.50, 4);
+                products.add(product);
+                Toast.makeText(MainActivity.this, product.getName() + ": " + String.format("%.2f", product.getTotalPrice()) + " €", Toast.LENGTH_SHORT).show();
             }
         });
     }
