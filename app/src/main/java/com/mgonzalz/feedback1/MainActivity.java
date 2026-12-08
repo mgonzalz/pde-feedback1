@@ -18,6 +18,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.mgonzalz.feedback1.db.ProductsSqliteManager;
 import com.mgonzalz.feedback1.models.Product;
 
 import java.util.ArrayList;
@@ -36,6 +37,9 @@ public class MainActivity extends AppCompatActivity {
 
     // Definimos un adaptador para la lista de productos para la vista
     private ArrayAdapter<Product> adapter;
+
+    // Definimos el gestor de la base de datos
+    private ProductsSqliteManager db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,6 +67,7 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        db = ProductsSqliteManager.getDbManager(this);
         initializeAdapter(); // Método para inicializar el adaptador
         updateSummary(); // Método para actualizar el resumen de la compra.
 
@@ -71,10 +76,9 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 // Creación de un producto de prueba
-                Product product = new Product(1, "Manzanas", "Fruta", "ic_apple", false, 0.50, 4);
-                products.add(product);
-                adapter.notifyDataSetChanged(); // Notifica al adaptador de cambio de datos para que refresque la vista
-                updateSummary();
+                Product product = new Product(0, "Manzanas", "Fruta", "ic_apple", false, 0.50, 4);
+                db.addProduct(product);
+                loadProducts();
                 Toast.makeText(MainActivity.this, product.getName() + ": " + String.format("%.2f", product.getTotalPrice()) + " €", Toast.LENGTH_SHORT).show();
             }
         });
@@ -116,9 +120,9 @@ public class MainActivity extends AppCompatActivity {
 
                 purchased.setOnCheckedChangeListener((buttonView, isChecked) -> {
                     product.setPurchased(isChecked);
+                    db.updateProduct(product);
                     updateSummary(); // Actualizar el resumen de la compra porque debe de actualizarse la barra y el contador ya que se ha comprado algo
                 });
-
                 return view;
             }
         };
@@ -149,5 +153,20 @@ public class MainActivity extends AppCompatActivity {
         }
 
         pbShopping.setProgress(progress);
+    }
+
+    // Función para cargar los productos de la base de datos
+    private void loadProducts() {
+        products.clear();
+        products.addAll(db.getAllProducts());
+        adapter.notifyDataSetChanged();
+        updateSummary();
+    }
+
+    // Se ejecuta cuando la Activity vuelve a estar en primer plano y preparada para interactuar con el usuario
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadProducts();
     }
 }
