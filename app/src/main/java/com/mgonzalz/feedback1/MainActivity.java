@@ -1,5 +1,6 @@
 package com.mgonzalz.feedback1;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +19,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.mgonzalz.feedback1.activities.ProductFormActivity;
 import com.mgonzalz.feedback1.db.ProductsSqliteManager;
 import com.mgonzalz.feedback1.models.Product;
 
@@ -75,11 +77,9 @@ public class MainActivity extends AppCompatActivity {
         btnAddProduct.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                // Creación de un producto de prueba
-                Product product = new Product(0, "Manzanas", "Fruta", "ic_apple", false, 0.50, 4);
-                db.addProduct(product);
-                loadProducts();
-                Toast.makeText(MainActivity.this, product.getName() + ": " + String.format("%.2f", product.getTotalPrice()) + " €", Toast.LENGTH_SHORT).show();
+                // Intent permite solicitar una acción a Android, como abrir otra Activity
+                Intent intent = new Intent(MainActivity.this, ProductFormActivity.class);
+                startActivity(intent);
             }
         });
     }
