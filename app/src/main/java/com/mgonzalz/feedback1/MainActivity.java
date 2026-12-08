@@ -2,6 +2,8 @@ package com.mgonzalz.feedback1;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -14,6 +16,7 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -183,5 +186,48 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         loadProducts();
+    }
+
+    // Función para mostrar el menú de opciones
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+        return true;
+    }
+
+    private void openProductForm() {
+        Intent intent = new Intent( // Abrir actividad de edición de producto
+                this,
+                ProductFormActivity.class
+        );
+        startActivity(intent);
+    }
+
+    private void showAboutDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle("Acerca de")
+                .setMessage(
+                        "MiCompra\n\n" +
+                                "Versión: 1.0\n" +
+                                "Autora: María González\n\n" +
+                                "Programación dirigida por eventos"
+                )
+                .setPositiveButton("Aceptar", null)
+                .show();
+    }
+
+    // Función para gestionar las opciones seleccionadas
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        int id = item.getItemId();
+        if (id == R.id.action_add_product) {
+            openProductForm();
+            return true;
+        }
+        if (id == R.id.action_about) {
+            showAboutDialog();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 }
