@@ -7,6 +7,7 @@ import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.ListView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -26,8 +27,12 @@ public class MainActivity extends AppCompatActivity {
     // Definimos un ArrayList de productos
     private ArrayList<Product> products = new ArrayList<>();
 
-    // Componente gráfico dónde se mostrará la lista de productos
+    // Componente gráfico dónde se mostrará la lista de productos.
     private ListView lvProducts;
+    // Estos otros atributos tienen que cambiar automáticamente.
+    private TextView tvProgress;
+    private TextView tvTotal;
+    private ProgressBar pbShopping;
 
     // Definimos un adaptador para la lista de productos para la vista
     private ArrayAdapter<Product> adapter;
@@ -42,6 +47,9 @@ public class MainActivity extends AppCompatActivity {
         View main = findViewById(R.id.main);
         View btnAddProduct = findViewById(R.id.btnAddProduct);
         lvProducts = findViewById(R.id.lvProducts);
+        tvProgress = findViewById(R.id.tvProgress);
+        tvTotal = findViewById(R.id.tvTotal);
+        pbShopping = findViewById(R.id.pbShopping);
 
         // Recuperamos el padding definido en el XML
         int paddingLeft = main.getPaddingLeft();
@@ -56,6 +64,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         initializeAdapter(); // Método para inicializar el adaptador
+        updateSummary(); // Método para actualizar el resumen de la compra.
 
         // Añadir evento al botón de manera dinámica
         btnAddProduct.setOnClickListener(new View.OnClickListener() {
@@ -65,6 +74,7 @@ public class MainActivity extends AppCompatActivity {
                 Product product = new Product(1, "Manzanas", "Fruta", "ic_apple", false, 0.50, 4);
                 products.add(product);
                 adapter.notifyDataSetChanged(); // Notifica al adaptador de cambio de datos para que refresque la vista
+                updateSummary();
                 Toast.makeText(MainActivity.this, product.getName() + ": " + String.format("%.2f", product.getTotalPrice()) + " €", Toast.LENGTH_SHORT).show();
             }
         });
@@ -111,6 +121,7 @@ public class MainActivity extends AppCompatActivity {
 
                 purchased.setOnCheckedChangeListener((buttonView, isChecked) -> {
                     product.setPurchased(isChecked);
+                    updateSummary(); // Actualizar el resumen de la compra porque debe de actualizarse la barra y el contador ya que se ha comprado algo
                 });
 
                 return view;
@@ -118,5 +129,30 @@ public class MainActivity extends AppCompatActivity {
         };
 
         lvProducts.setAdapter(adapter);
+    }
+
+    // Función para modificar el resumen de la compra
+    private void updateSummary() {
+
+        int purchasedCount = 0;
+        double totalPrice = 0;
+
+        for (Product product : products) { // Recorremos la lista
+            totalPrice += product.getTotalPrice(); // Sumamos el precio total de todos los productos
+            if (product.isPurchased()) {
+                purchasedCount++; // Sumamos el producto que ha sido comprado (checkbox marcado)
+            }
+        }
+
+        tvProgress.setText(purchasedCount + " de " + products.size() + " productos comprados");
+        tvTotal.setText("Total estimado: " + String.format("%.2f", totalPrice) + " €");
+
+        int progress = 0;
+
+        if (!products.isEmpty()) {
+            progress = purchasedCount * 100 / products.size();
+        }
+
+        pbShopping.setProgress(progress);
     }
 }
