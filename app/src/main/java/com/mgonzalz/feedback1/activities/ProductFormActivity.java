@@ -1,6 +1,8 @@
 package com.mgonzalz.feedback1.activities;
 
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -217,5 +219,25 @@ public class ProductFormActivity extends AppCompatActivity {
 
         updateImage(spCategory.getSelectedItem().toString());
         btnSaveProduct.setText("Guardar cambios");
+    }
+
+    // Gestión del menu
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_product_form, menu);
+        return true;
+    }
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        int id = item.getItemId();
+        if (id == R.id.action_save_product) {
+            saveProduct();
+            return true;
+        }
+        if (id == R.id.action_cancel) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 }
